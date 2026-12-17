@@ -130,6 +130,23 @@ Assert-Condition "WatchAndUpload.ps1 forwards --album flag to gotohp-cli" $hasPs
 $hasShAlbum = $shContent -match '--album\|-a\)'
 Assert-Condition "google-unlimited.sh supports --album/-a flag" $hasShAlbum
 
+# ---------------------------------------------------------------------
+# Test Set 5: Issue #17 Opt-In Auto-Delete After Verified Upload
+# ---------------------------------------------------------------------
+Write-Host "`nTest Set 5: Issue #17 Opt-In Auto-Delete Flag" -ForegroundColor Yellow
+
+$hasPsDeleteParam = $scriptContent -match '\[switch\]\$Delete'
+Assert-Condition "WatchAndUpload.ps1 exposes -Delete switch" $hasPsDeleteParam
+
+$hasPsDeleteLogic = $scriptContent -match 'if \(\$Delete\)'
+Assert-Condition "WatchAndUpload.ps1 deletes local file only after verified upload" $hasPsDeleteLogic
+
+$hasShDeleteFlag = $shContent -match '--delete\|-d\)'
+Assert-Condition "google-unlimited.sh supports --delete/-d flag" $hasShDeleteFlag
+
+$hasShDeleteLogic = $shContent -match 'DELETE_AFTER_UPLOAD:-0'
+Assert-Condition "google-unlimited.sh deletes local file only after verified upload" $hasShDeleteLogic
+
 Write-Host "`n==========================================================" -ForegroundColor Cyan
 Write-Host "  RESULTS: $passed Passed, $failed Failed" -ForegroundColor $(if ($failed -eq 0) { "Green" } else { "Red" })
 Write-Host "==========================================================" -ForegroundColor Cyan

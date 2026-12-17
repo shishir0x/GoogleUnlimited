@@ -1383,6 +1383,13 @@ EOF
         fi
         write_log "SUCCESS | $fname ($total_formatted $unit_name in ${duration}s$avg_speed)" "OK"
         save_upload "$fpath" "$mkey" "$fname" "$size_bytes"
+        if [ "${DELETE_AFTER_UPLOAD:-0}" -eq 1 ]; then
+            if rm -f "$fpath" 2>/dev/null; then
+                write_log "DELETED | $fname (auto-delete after verified upload)" "INFO"
+            else
+                write_log "Could not delete local file after upload: $fname" "WARN"
+            fi
+        fi
     else
         if [ "$timed_out" -eq 1 ]; then
             if [ -t 1 ]; then
@@ -1468,9 +1475,10 @@ do_watch() {
         fi
     fi
 
-    # Discover watched folders & optional --album flag
+    # Discover watched folders & optional --album / --delete flags
     local watch_dirs=()
     ALBUM_NAME="${ALBUM_NAME:-}"
+    DELETE_AFTER_UPLOAD="${DELETE_AFTER_UPLOAD:-0}"
 
     # 1. Custom directories and options passed via CLI arguments
     while [ $# -gt 0 ]; do
@@ -1483,6 +1491,9 @@ do_watch() {
                 ;;
             --album=*)
                 ALBUM_NAME="${1#--album=}"
+                ;;
+            --delete|-d)
+                DELETE_AFTER_UPLOAD=1
                 ;;
             *)
                 if [ -d "$1" ]; then

@@ -19,7 +19,8 @@ param(
     [switch]$ResetWatchDirs,
     [switch]$ListWatchDirs,
     [switch]$UpdateApp,
-    [string]$Album = ""
+    [string]$Album = "",
+    [switch]$Delete
 )
 $ErrorActionPreference = "Stop"
 
@@ -1669,6 +1670,14 @@ CREATE INDEX IF NOT EXISTS idx_logs_level ON logs(level);
                 Write-Host ""
                 Write-Log "SUCCESS | $name ($totalFormatted $unitName in $($totalTime)s$($avgSpeed))" "OK"
                 Save-Upload $path $mediaKey $name $fileInfo.Length $contentHash | Out-Null
+                if ($Delete) {
+                    try {
+                        Remove-Item -LiteralPath $path -Force -ErrorAction Stop
+                        Write-Log "DELETED | $name (auto-delete after verified upload)" "INFO"
+                    } catch {
+                        Write-Log "Could not delete local file after upload ($name): $_" "WARN"
+                    }
+                }
             } else {
                 if ($timedOut) {
                     Safe-ConsoleWrite ("  [--------------] TIMED OUT after $($totalTime)s: $name".PadRight(70))
